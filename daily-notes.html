@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دفتري اليومي</title>
+<style>
+:root{--bg:#f3f1ec;--card:#fff;--tx:#17211e;--mu:#78837d;--ac:#0b5d54;--ac2:#fff;--soft:#e7f0ee;--bd:#e5e1d8;--rd:#c2410c;--bl:#2551c4;--hero1:#0b5d54;--hero2:#14877a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1513;--card:#18201d;--tx:#e9f0ed;--mu:#8fa098;--ac:#2dd4bf;--ac2:#04211d;--soft:#1f2c28;--bd:#273530;--rd:#fb923c;--bl:#8aa9ff;--hero1:#0e4b44;--hero2:#157a6e}}
+:root[data-theme="dark"]{--bg:#0f1513;--card:#18201d;--tx:#e9f0ed;--mu:#8fa098;--ac:#2dd4bf;--ac2:#04211d;--soft:#1f2c28;--bd:#273530;--rd:#fb923c;--bl:#8aa9ff;--hero1:#0e4b44;--hero2:#157a6e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:14px 14px 90px}
+button,input,textarea{font:inherit;color:var(--tx)}
+button{cursor:pointer;border:0;background:none}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.top .d{flex:1;text-align:center}
+.top .d b{display:block;font-size:1.05rem}
+.top .d span{font-size:.75rem;color:var(--mu)}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--bd);font-size:1.2rem}
+.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;border-radius:20px;padding:18px;margin-bottom:12px}
+.hero small{opacity:.85;font-size:.8rem}
+.hero .big{font-size:2rem;font-weight:800;margin:2px 0 12px;letter-spacing:.5px}
+.hero .sub{display:flex;gap:8px}
+.hero .sub div{flex:1;background:rgba(255,255,255,.16);border-radius:12px;padding:8px 10px}
+.hero .sub span{display:block;font-size:.72rem;opacity:.9}
+.hero .sub b{font-size:.98rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;padding:9px;border-radius:9px;font-weight:700;color:var(--mu)}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.amt{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:14px;padding:6px 14px}
+.amt input{flex:1;min-width:0;border:0;background:none;font-size:1.8rem;font-weight:800;padding:8px 0;outline:none}
+.amt .z{color:var(--mu);font-size:1.3rem;font-weight:700;direction:ltr}
+.pv{min-height:1.5em;color:var(--ac);font-weight:700;font-size:.9rem;margin:6px 4px 8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{padding:6px 12px;border-radius:99px;border:1px solid var(--bd);font-size:.85rem;color:var(--mu)}
+.chip.on{background:var(--ac);color:var(--ac2);border-color:var(--ac)}
+.txt{width:100%;border:1px solid var(--bd);background:none;border-radius:12px;padding:11px;margin-bottom:10px}
+.go{width:100%;background:var(--ac);color:var(--ac2);font-weight:800;padding:13px;border-radius:14px;font-size:1rem}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;padding:9px;border-radius:12px;color:var(--mu);font-weight:700}
+.tabs button.on{background:var(--soft);color:var(--tx)}
+.it{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.it:last-child{border:0}
+.dot{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--soft);font-size:1.1rem}
+.it .n{flex:1;min-width:0}
+.it .n b{display:block;word-break:break-word}
+.it .n span{font-size:.75rem;color:var(--mu)}
+.it .v{font-weight:800;white-space:nowrap}
+.v.e{color:var(--rd)}.v.w{color:var(--bl)}
+.del{color:var(--mu);padding:6px;font-size:1rem}
+.empty{text-align:center;color:var(--mu);padding:16px 0}
+textarea.txt{min-height:140px;resize:vertical;margin:0}
+.bars{display:flex;align-items:flex-end;gap:6px;height:110px;margin-bottom:6px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.bar i{display:block;width:100%;background:var(--ac);border-radius:6px 6px 2px 2px;min-height:3px;opacity:.85}
+.bar.cur i{opacity:1}
+.bar span{font-size:.68rem;color:var(--mu)}
+.hrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.hrow:last-child{border:0}
+.mt{display:flex;justify-content:space-between;background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:700}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;gap:14px;align-items:center;z-index:5}
+.toast button{color:var(--bg);font-weight:800;text-decoration:underline}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<button class="ic" id="next" aria-label="التالي">›</button>
+<div class="d"><b id="dl"></b><span id="ds"></span></div>
+<button class="ic" id="prev" aria-label="السابق">‹</button>
+</div>
+
+<div class="hero">
+<small>المجموع الكلي للمصروف اليومي</small>
+<div class="big" id="ta">0 د.ع</div>
+</div>
+
+<div class="card">
+<div class="amt"><input id="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="المبلغ"><span class="z">000 د.ع</span></div>
+<div class="pv" id="pv">اكتب 5 تصبح 5.000 دينار</div>
+<div class="chips" id="chips"></div>
+<input class="txt" id="desc" placeholder="ملاحظة اختيارية…">
+<button class="go" id="add">إضافة</button>
+</div>
+
+<div class="tabs">
+<button data-t="ops" class="on">العمليات</button>
+<button data-t="note">ملاحظات</button>
+<button data-t="hist">السجل</button>
+</div>
+<div class="card" id="p-ops"></div>
+<div class="card" id="p-note" hidden><textarea class="txt" id="note" placeholder="اكتب ملاحظات اليوم هنا…"></textarea></div>
+<div class="card" id="p-hist" hidden></div>
+</main>
+<div class="toast" id="toast"><span>تم الحذف</span><button id="undo">تراجع</button></div>
+
+<script>
+const KEY="daily-notes-v1";
+let db={};
+try{db=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){db={}}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");
+const IQ=n=>fmt(n)+" د.ع";
+const day=k=>db[k]||(db[k]={items:[],note:""});
+const sum=(k,t)=>((db[k]||{items:[]}).items.filter(i=>!t||i.t===t).reduce((s,i)=>s+i.a,0));
+const CATS=[["🍽️","طعام"],["🚗","مواصلات"],["🧾","فواتير"],["🛍️","تسوق"],["📦","أخرى"],["🩺","دكتور"]];
+let cur=iso(new Date()),type="e",cat=0,tab="ops",last=null,tm;
+
+CATS.forEach((c,i)=>{const b=document.createElement("button");b.className="chip"+(i?"":" on");b.textContent=c[0]+" "+c[1];b.onclick=()=>{cat=i;[...$("chips").children].forEach((x,j)=>x.classList.toggle("on",j===i))};$("chips").append(b)});
+
+
+function render(){
+  const D=new Date(cur+"T00:00:00");
+  $("dl").textContent=D.toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"});
+  $("ds").textContent=cur===iso(new Date())?"اليوم":cur;
+  $("ta").textContent=IQ(sum(cur));
+  const d=db[cur]||{items:[],note:""};
+  $("note").value=d.note||"";
+  const p=$("p-ops");p.innerHTML="";
+  if(!d.items.length)p.innerHTML='<div class="empty">لا توجد عمليات في هذا اليوم</div>';
+  d.items.forEach((it,i)=>{
+    const r=document.createElement("div");r.className="it";
+    const ic=document.createElement("div");ic.className="dot";ic.textContent=(CATS[it.c||0]||CATS[4])[0];
+    const n=document.createElement("div");n.className="n";
+    const b=document.createElement("b");b.textContent=it.d||(CATS[it.c||0]||CATS[4])[1];
+    const s=document.createElement("span");s.textContent=(CATS[it.c||0]||CATS[4])[1];
+    n.append(b,s);
+    const v=document.createElement("div");v.className="v e";v.textContent=IQ(it.a);
+    const x=document.createElement("button");x.className="del";x.textContent="✕";x.setAttribute("aria-label","حذف");
+    x.onclick=()=>{last={k:cur,i:i,it:it};d.items.splice(i,1);save();render();toast()};
+    r.append(ic,n,v,x);p.append(r);
+  });
+  hist();
+}
+
+function hist(){
+  const h=$("p-hist");h.innerHTML="";
+  const bars=document.createElement("div");bars.className="bars";
+  const days=[];for(let i=6;i>=0;i--){const d=new Date(cur+"T00:00:00");d.setDate(d.getDate()-i);days.push(iso(d))}
+  const mx=Math.max(1,...days.map(k=>sum(k)));
+  days.forEach(k=>{
+    const w=document.createElement("div");w.className="bar"+(k===cur?" cur":"");
+    const i=document.createElement("i");i.style.height=Math.max(3,sum(k)/mx*80)+"px";
+    const s=document.createElement("span");s.textContent=k.slice(8);
+    w.append(i,s);w.onclick=()=>{cur=k;render()};bars.append(w);
+  });
+  const ym=cur.slice(0,7);
+  const mt=Object.keys(db).filter(k=>k.startsWith(ym)).reduce((s,k)=>s+sum(k),0);
+  const m=document.createElement("div");m.className="mt";
+  m.innerHTML="<span>مجموع الشهر</span>";const mb=document.createElement("span");mb.textContent=IQ(mt);m.append(mb);
+  h.append(bars,m);
+  const ks=Object.keys(db).filter(k=>db[k].items.length).sort().reverse().slice(0,20);
+  if(!ks.length){const e=document.createElement("div");e.className="empty";e.textContent="لا يوجد سجل بعد";h.append(e)}
+  ks.forEach(k=>{const r=document.createElement("div");r.className="hrow";const a=document.createElement("span");a.textContent=k;const b=document.createElement("b");b.textContent=IQ(sum(k));r.append(a,b);r.onclick=()=>{cur=k;render();scrollTo(0,0)};h.append(r)});
+}
+
+function toast(){const t=$("toast");t.style.display="flex";clearTimeout(tm);tm=setTimeout(()=>t.style.display="none",4000)}
+$("undo").onclick=()=>{if(last){day(last.k).items.splice(last.i,0,last.it);save();last=null;$("toast").style.display="none";render()}};
+
+function showTab(t){tab=t;["ops","note","hist"].forEach(x=>{$("p-"+x).hidden=x!==t});document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t))}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+
+$("amt").oninput=e=>{const v=parseFloat(e.target.value);$("pv").textContent=v>0?"= "+IQ(Math.round(v*1000)):"اكتب 5 تصبح 5.000 دينار"};
+$("add").onclick=()=>{
+  const a=Math.round(parseFloat($("amt").value)*1000);
+  if(!(a>0)){$("amt").focus();return}
+  day(cur).items.unshift({d:$("desc").value.trim(),a:a,t:type,c:type==="e"?cat:undefined});
+  $("amt").value="";$("desc").value="";$("pv").textContent="اكتب 5 تصبح 5.000 دينار";
+  save();showTab("ops");render();$("amt").focus();
+};
+$("note").oninput=e=>{day(cur).note=e.target.value;save()};
+$("prev").onclick=()=>{const d=new Date(cur+"T00:00:00");d.setDate(d.getDate()-1);cur=iso(d);render()};
+$("next").onclick=()=>{const d=new Date(cur+"T00:00:00");d.setDate(d.getDate()+1);cur=iso(d);render()};
+render();
+</script>
+</body>
+</html>
