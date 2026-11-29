@@ -41,7 +41,9 @@ button{cursor:pointer;border:0;background:none}
 .hero small{opacity:.9;font-size:.85rem}
 .hero b{font-size:1.5rem;font-weight:800}
 .tabs{display:flex;gap:6px;margin-bottom:10px}
-.tabs button{flex:1;padding:9px;border-radius:12px;color:var(--mu);font-weight:700}
+.tabs button{flex:1;padding:9px 4px;border-radius:12px;color:var(--mu);font-weight:700;font-size:.9rem}
+.rb{background:var(--rd);color:#fff;font-weight:800;padding:11px;border-radius:12px;width:100%;margin-top:8px}
+.tnote{color:var(--mu);font-size:.78rem;text-align:center;margin-bottom:6px}
 .tabs button.on{background:var(--soft);color:var(--tx)}
 .it{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
 .it:last-child{border:0}
@@ -107,6 +109,7 @@ textarea.txt{min-height:140px;resize:vertical;margin:0}
 <button data-t="ops" class="on">اليوم</button>
 <button data-t="month">الشهر</button>
 <button data-t="note">ملاحظات</button>
+<button data-t="trash" id="tb-trash">🗑 المهملات</button>
 </div>
 <div class="card" id="p-ops"></div>
 <div id="p-month" hidden>
@@ -115,6 +118,7 @@ textarea.txt{min-height:140px;resize:vertical;margin:0}
   <button class="stbtn" id="openst">📄 كشف الحساب الكامل</button>
   <div id="days"></div>
 </div>
+<div class="card" id="p-trash" hidden></div>
 <div class="card" id="p-note" hidden><textarea class="txt" id="note" placeholder="اكتب ملاحظات اليوم هنا…"></textarea></div>
 </main>
 
@@ -124,7 +128,7 @@ textarea.txt{min-height:140px;resize:vertical;margin:0}
 <div id="sbody"></div>
 </div></div>
 
-<div class="toast" id="toast"><span>تم الحذف</span><button id="undo">تراجع</button></div>
+<div class="toast" id="toast"><span>نُقل إلى المهملات</span><button id="undo">تراجع</button></div>
 
 <script>
 const KEY="daily-notes-v1";
@@ -144,17 +148,43 @@ const catOf=it=>CATS[it.c===undefined?4:it.c]||CATS[4];
 const LOC="ar-IQ-u-nu-latn";
 let cur=iso(new Date()),mon=cur.slice(0,7),cat=0,tab="ops",last=null,tm;
 const openDays=new Set();
+const TKEY="daily-notes-trash-v1";
+let trash=[];
+try{trash=JSON.parse(localStorage.getItem(TKEY)||"[]")}catch(e){trash=[]}
+const DAYS30=30*864e5;
+trash=trash.filter(e=>e&&e.it&&Date.now()-e.t<DAYS30);
+const saveT=()=>{try{localStorage.setItem(TKEY,JSON.stringify(trash))}catch(e){}};
+function updBadge(){$("tb-trash").textContent="🗑 المهملات"+(trash.length?" ("+trash.length+")":"")}
+function restore(i){const e=trash.splice(i,1)[0];if(!e)return;day(e.k).items.unshift(e.it);save();saveT();render()}
+function renderTrash(){
+  const p=$("p-trash");p.innerHTML="";
+  if(!trash.length){p.append(h("div","empty","سلة المهملات فارغة"));return}
+  p.append(h("div","tnote","المحذوفات تبقى هنا 30 يوماً ثم تُحذف نهائياً"));
+  trash.forEach((e,i)=>{
+    const r=h("div","it");
+    r.append(h("div","dot",catOf(e.it)[0]));
+    const n=h("div","n");
+    n.append(h("b","",e.it.d||catOf(e.it)[1]),h("span","",new Date(e.k+"T00:00:00").toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"})));
+    const rs=h("button","del","↩");rs.setAttribute("aria-label","استرجاع");rs.onclick=()=>restore(i);
+    const dl=h("button","del","✕");dl.setAttribute("aria-label","حذف نهائي");
+    dl.onclick=()=>{if(confirm("حذف هذا المبلغ نهائياً؟")){trash.splice(i,1);saveT();render()}};
+    r.append(n,h("div","v",IQ(e.it.a)),rs,dl);p.append(r);
+  });
+  const all=h("button","rb","إفراغ سلة المهملات");
+  all.onclick=()=>{if(confirm("حذف كل المهملات نهائياً؟")){trash=[];saveT();render()}};
+  p.append(all);
+}
 
 CATS.forEach((c,i)=>{const b=h("button","chip"+(i?"":" on"),c[0]+" "+c[1]);b.onclick=()=>{cat=i;[...$("chips").children].forEach((x,j)=>x.classList.toggle("on",j===i));$("amt").focus()};$("chips").append(b)});
 
-function delItem(k,i){const d=day(k);last={k:k,i:i,it:d.items[i]};d.items.splice(i,1);save();render();const t=$("toast");t.style.display="flex";clearTimeout(tm);tm=setTimeout(()=>t.style.display="none",4000)}
-$("undo").onclick=()=>{if(last){day(last.k).items.splice(last.i,0,last.it);save();last=null;$("toast").style.display="none";render()}};
+function delItem(k,i){const d=day(k);const it=d.items[i];d.items.splice(i,1);trash.unshift({k:k,it:it,t:Date.now()});save();saveT();render();const t=$("toast");t.style.display="flex";clearTimeout(tm);tm=setTimeout(()=>t.style.display="none",4000)}
+$("undo").onclick=()=>{$("toast").style.display="none";restore(0)};
 
 function itemRow(it,k,i){
   const r=h("div","it");
   r.append(h("div","dot",catOf(it)[0]));
   const n=h("div","n");n.append(h("b","",it.d||catOf(it)[1]),h("span","",catOf(it)[1]));
-  const x=h("button","del","🗑");x.setAttribute("aria-label","حذف");x.onclick=()=>delItem(k,i);
+  const x=h("button","del","🗑");x.setAttribute("aria-label","نقل إلى المهملات");x.onclick=()=>delItem(k,i);
   r.append(n,h("div","v",IQ(it.a)),x);
   return r;
 }
@@ -169,7 +199,9 @@ function render(){
   const p=$("p-ops");p.innerHTML="";
   if(!d.items.length)p.append(h("div","empty","لا توجد عمليات في هذا اليوم"));
   d.items.forEach((it,i)=>p.append(itemRow(it,cur,i)));
+  updBadge();
   if(tab==="month")renderMonth();
+  if(tab==="trash")renderTrash();
 }
 
 function monthName(m){return new Date(m+"-01T00:00:00").toLocaleDateString(LOC,{month:"long",year:"numeric"})}
@@ -244,9 +276,9 @@ $("scopy").onclick=()=>{
 };
 
 function showTab(t){tab=t;if(t==="month")mon=cur.slice(0,7);
-  $("p-ops").hidden=t!=="ops";$("p-month").hidden=t!=="month";$("p-note").hidden=t!=="note";
+  $("p-ops").hidden=t!=="ops";$("p-month").hidden=t!=="month";$("p-note").hidden=t!=="note";$("p-trash").hidden=t!=="trash";
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  if(t==="month")renderMonth()}
+  if(t==="month")renderMonth();if(t==="trash")renderTrash()}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 
 function shiftMonth(n){const f=new Date(mon+"-01T00:00:00");f.setMonth(f.getMonth()+n);mon=iso(f).slice(0,7);renderMonth()}
